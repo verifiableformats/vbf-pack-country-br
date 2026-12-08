@@ -1,0 +1,66 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # The verifier commit the pack is checked with. Raise it when the verifier changes the pack contract.
+  VERIFIER_REV: 30206a8033e476193b522f94ace2da70933995d7
+  # The core pack, from verifiableformats/vbf.
+  CORE_REV: a7ca6195564dbf4a0db062c18bc159dd4627c945
+  # The app pack, from verifiableformats/vbf-pack-app.
+  APP_REV: ec76417776641d74ace5b843e464bbb7fa5ac61c
+  # The food pack, from verifiableformats/vbf-pack-food.
+  FOOD_REV: a5672af576731a0483477d1e91df3cbc0b85904a
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: pack
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cargo/bin/verify
+          key: verify-${{ env.VERIFIER_REV }}
+      - name: Install the verifier
+        run: |
+          command -v verify || cargo install --locked --git https://github.com/verifiableformats/verifier \
+            --rev "$VERIFIER_REV" vf-verifier-cli
+      # The packs this pack is checked with, each at a pinned commit, until the catalog and `verify fetch` exist.
+      - uses: actions/checkout@v7
+        with:
+          repository: verifiableformats/vbf
+          ref: ${{ env.CORE_REV }}
+          path: deps/core
+          sparse-checkout: packs/core
+      - uses: actions/checkout@v7
+        with:
+          repository: verifiableformats/vbf-pack-app
+          ref: ${{ env.APP_REV }}
+          path: deps/app
+      - uses: actions/checkout@v7
+        with:
+          repository: verifiableformats/vbf-pack-food
+          ref: ${{ env.FOOD_REV }}
+          path: deps/food
+      - name: Gather the packs
+        run: |
+          mkdir packs
+          mv deps/core/packs/core packs/core
+          mv deps/app packs/
+          mv deps/food packs/
+      - run: node tools/check.mjs
+        working-directory: pack
+        env:
+          PACKS: ${{ github.workspace }}/packs
