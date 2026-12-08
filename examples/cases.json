@@ -1,0 +1,92 @@
+{
+  "description": "Examples of the country-br pack. Each file in pass/ has no problem; each file in fail/ has exactly the problems listed.",
+  "cases": [
+    {
+      "file": "pass/restaurant.vbf.json",
+      "valid": true,
+      "note": "A Simples Nacional restaurant with table orders, Pix, NFC-e and tax data for every item."
+    },
+    {
+      "file": "pass/mei-no-fiscal.vbf.json",
+      "valid": true,
+      "note": "An MEI that takes Pix from people without issuing an NFC-e."
+    },
+    {
+      "file": "pass/normal-regime.vbf.json",
+      "valid": true,
+      "note": "A business outside Simples Nacional, with a CST for each item."
+    },
+    {
+      "file": "fail/business-none.vbf.json",
+      "valid": false,
+      "problems": ["country-br.business.one"],
+      "note": "A file for Brazil that names no business."
+    },
+    {
+      "file": "fail/business-two.vbf.json",
+      "valid": false,
+      "problems": ["country-br.business.one"],
+      "note": "Two businesses selling in one file."
+    },
+    {
+      "file": "fail/business-cnpj.vbf.json",
+      "valid": false,
+      "problems": ["country-br.shape"],
+      "note": "A CNPJ written with punctuation."
+    },
+    {
+      "file": "fail/business-cnpj-check-letters.vbf.json",
+      "valid": false,
+      "problems": ["country-br.shape"],
+      "note": "A CNPJ whose two check digits are letters."
+    },
+    {
+      "file": "fail/business-state.vbf.json",
+      "valid": false,
+      "problems": ["country-br.shape"],
+      "note": "A state that does not exist."
+    },
+    {
+      "file": "fail/sale-no-fiscal.vbf.json",
+      "valid": false,
+      "problems": ["country-br.sale.fiscal"],
+      "note": "A Simples Nacional business that takes payments without issuing an NFC-e."
+    },
+    {
+      "file": "fail/item-no-tax.vbf.json",
+      "valid": false,
+      "problems": ["country-br.item.tax"],
+      "note": "An item sold with an NFC-e but without tax data."
+    },
+    {
+      "file": "fail/item-tax-unknown.vbf.json",
+      "valid": false,
+      "problems": ["country-br.item.tax-unknown"],
+      "note": "Tax data for an item the menu does not have."
+    },
+    {
+      "file": "fail/item-icms-cst-in-simples.vbf.json",
+      "valid": false,
+      "problems": ["country-br.item.icms"],
+      "note": "A CST under Simples Nacional, which states its ICMS with a CSOSN."
+    },
+    {
+      "file": "fail/item-cfop-interstate.vbf.json",
+      "valid": false,
+      "problems": ["country-br.shape"],
+      "note": "A CFOP of a sale to another state, which an NFC-e never carries."
+    },
+    {
+      "file": "fail/item-ncm.vbf.json",
+      "valid": false,
+      "problems": ["country-br.shape"],
+      "note": "An NCM written with dots."
+    },
+    {
+      "file": "fail/privacy-no-contact.vbf.json",
+      "valid": false,
+      "problems": ["country-br.privacy.contact"],
+      "note": "A business that takes payments but names no contact for personal data."
+    }
+  ]
+}

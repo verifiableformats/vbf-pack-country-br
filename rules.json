@@ -1,0 +1,56 @@
+[
+  {
+    "id": "country-br.business.one",
+    "strength": "craft",
+    "target": "",
+    "phase": "references",
+    "check": "br_has_business",
+    "says": "A file for a place in Brazil has exactly one entity of kind country-br:Business, with one record.",
+    "origin": "VBF 0: the fiscal document, the payments and the privacy notice all name the business that sells."
+  },
+  {
+    "id": "country-br.sale.fiscal",
+    "strength": "law",
+    "target": "",
+    "phase": "references",
+    "check": "!br_has_business || !('payments' in br_needs) || br_regime == 'mei' || 'fiscal' in br_needs",
+    "says": "The file takes payments but does not need the fiscal block, so its sales would have no NFC-e.",
+    "origin": "Brazilian tax law: a sale to a consumer carries a fiscal document, the NFC-e (model 65). An MEI selling to individuals is exempt (Lei Complementar 123/2006)."
+  },
+  {
+    "id": "country-br.item.tax",
+    "strength": "law",
+    "target": "/records/*/*",
+    "phase": "references",
+    "check": "!(has(root.data) && path[0] in root.data) || root.data[path[0]].kind != 'food:MenuItem' || !('fiscal' in br_needs) || self.id in br_tax_ids",
+    "says": "The item is sold with a fiscal document but has no tax data (country-br:ItemTax).",
+    "origin": "Brazilian tax law: every line of an NFC-e carries the item's NCM, CFOP, origin and ICMS situation."
+  },
+  {
+    "id": "country-br.item.tax-unknown",
+    "strength": "craft",
+    "target": "country-br:ItemTax",
+    "phase": "references",
+    "check": "self.id in br_sold_ids",
+    "says": "The tax data is for an item the menu does not have.",
+    "origin": "VBF 0: tax data is linked to its item by id."
+  },
+  {
+    "id": "country-br.item.icms",
+    "strength": "law",
+    "target": "country-br:ItemTax",
+    "phase": "references",
+    "check": "br_regime == '' || (br_regime == 'normal' ? self.icms in ['00', '10', '20', '30', '40', '41', '50', '51', '60', '70', '90'] : self.icms in ['101', '102', '103', '201', '202', '203', '300', '400', '500', '900'])",
+    "says": "The ICMS situation does not fit the business's tax regime: a CSOSN under Simples Nacional or MEI, a CST otherwise.",
+    "origin": "Brazilian tax law: the NFC-e of a Simples Nacional business states its ICMS with a CSOSN, any other with a CST."
+  },
+  {
+    "id": "country-br.privacy.contact",
+    "strength": "law",
+    "target": "",
+    "phase": "references",
+    "check": "!br_has_business || !('auth' in br_needs || 'payments' in br_needs) || has(br_business.privacy)",
+    "says": "The file signs people in or takes payments, but the business names no contact for questions about personal data.",
+    "origin": "LGPD (Lei 13.709/2018), arts. 9 and 41. A small business may skip the data protection officer but keeps a channel for people (Resolution CD/ANPD 2/2022)."
+  }
+]

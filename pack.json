@@ -1,0 +1,40 @@
+{
+  "id": "country-br",
+  "version": "0.1.0",
+  "says": "What a place in Brazil must do by law: who sells, the fiscal document of each sale, item tax data, privacy.",
+  "depends": { "core": "0.1.0" },
+  "kinds": {
+    "Business": "kinds/Business.schema.json",
+    "ItemTax": "kinds/ItemTax.schema.json"
+  },
+  "values": [
+    { "name": "br_needs", "is": "has(root.needs) ? root.needs : []" },
+    {
+      "name": "br_business_entities",
+      "is": "has(root.data) ? root.data.filter(k, root.data[k].kind == 'country-br:Business') : []"
+    },
+    {
+      "name": "br_has_business",
+      "is": "size(br_business_entities) == 1 && has(root.records) && br_business_entities[0] in root.records && size(root.records[br_business_entities[0]]) == 1"
+    },
+    { "name": "br_business", "is": "br_has_business ? root.records[br_business_entities[0]][0] : {}" },
+    { "name": "br_regime", "is": "has(br_business.tax_regime) ? br_business.tax_regime : ''" },
+    {
+      "name": "br_item_entities",
+      "is": "has(root.data) ? root.data.filter(k, root.data[k].kind == 'food:MenuItem') : []"
+    },
+    {
+      "name": "br_sold_ids",
+      "is": "size(br_item_entities) == 1 && has(root.records) && br_item_entities[0] in root.records ? root.records[br_item_entities[0]].map(i, i.id) : []"
+    },
+    {
+      "name": "br_tax_entities",
+      "is": "has(root.data) ? root.data.filter(k, root.data[k].kind == 'country-br:ItemTax') : []"
+    },
+    {
+      "name": "br_tax_ids",
+      "is": "size(br_tax_entities) == 1 && has(root.records) && br_tax_entities[0] in root.records ? root.records[br_tax_entities[0]].map(t, t.id) : []"
+    }
+  ],
+  "phases": ["references"]
+}

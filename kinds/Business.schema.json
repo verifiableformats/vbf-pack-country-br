@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Business",
+  "description": "The business that sells, as the tax authority knows it.",
+  "type": "object",
+  "required": ["id", "legal_name", "cnpj", "state", "tax_regime"],
+  "additionalProperties": false,
+  "properties": {
+    "id": true,
+    "legal_name": {
+      "description": "The name on the CNPJ.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 150,
+      "pattern": "\\S"
+    },
+    "cnpj": {
+      "description": "The CNPJ without punctuation: 12 digits or capital letters, then 2 check digits.",
+      "type": "string",
+      "pattern": "^[0-9A-Z]{12}[0-9]{2}$"
+    },
+    "state": {
+      "description": "The state where the place is, as its two-letter code.",
+      "enum": [
+        "AC", "AL", "AM", "AP", "BA", "CE", "DF", "ES", "GO", "MA", "MG", "MS", "MT", "PA",
+        "PB", "PE", "PI", "PR", "RJ", "RN", "RO", "RR", "RS", "SC", "SE", "SP", "TO"
+      ]
+    },
+    "tax_regime": {
+      "description": "mei (Microempreendedor Individual), simples (Simples Nacional) or normal (any other regime).",
+      "enum": ["mei", "simples", "normal"]
+    },
+    "privacy": {
+      "description": "Where people ask about their personal data.",
+      "type": "object",
+      "required": ["contact"],
+      "additionalProperties": false,
+      "properties": {
+        "contact": {
+          "description": "An email address or a link.",
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200,
+          "pattern": "\\S"
+        }
+      }
+    }
+  }
+}
