@@ -1,6 +1,7 @@
 {
   "id": "country-br",
   "version": "0.1.0",
+  "layer": "country",
   "says": "What a place in Brazil must do by law: who sells, the fiscal document of each sale, item tax data, privacy.",
   "depends": { "core": "0.1.0" },
   "kinds": {
